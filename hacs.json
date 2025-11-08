@@ -1,0 +1,6 @@
+{
+  "name": "AllEars",
+  "render_readme": true,
+  "domains": ["allears"],
+  "homeassistant": "2023.1.0"
+}

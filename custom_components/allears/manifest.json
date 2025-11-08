@@ -1,0 +1,11 @@
+{
+  "domain": "allears",
+  "name": "AllEars",
+  "version": "1.0.0",
+  "documentation": "https://github.com/sanjeev309/allears-homeassistant",
+  "requirements": [],
+  "dependencies": [],
+  "codeowners": ["@sanjeev309"],
+  "iot_class": "local_push",
+  "config_flow": false
+}

@@ -1,0 +1,221 @@
+# Example automations for AllEars Home Assistant Integration
+# Copy these to your automations.yaml file and customize as needed
+
+# Example 1: Glass Break Detection
+- id: allears_glass_break_alert
+  alias: "AllEars - Glass Break Alert"
+  description: "Turn on lights and send notification when glass breaking is detected"
+  trigger:
+    - platform: event
+      event_type: allears_event
+      event_data:
+        sound_class: glass_break
+  action:
+    - service: light.turn_on
+      target:
+        entity_id: light.hallway
+      data:
+        brightness: 255
+    - service: notify.mobile_app
+      data:
+        message: "Glass break detected in {{ trigger.event.data.flow_name }}"
+        title: "Security Alert"
+        data:
+          priority: high
+          ttl: 0
+
+# Example 2: Smoke Alarm Detection
+- id: allears_smoke_alarm_emergency
+  alias: "AllEars - Smoke Alarm Emergency"
+  description: "Emergency response when smoke alarm is detected"
+  trigger:
+    - platform: event
+      event_type: allears_event
+      event_data:
+        sound_class: smoke_alarm
+  action:
+    - service: light.turn_on
+      target:
+        area_id: all
+    - service: notify.all_devices
+      data:
+        message: "SMOKE ALARM DETECTED! Evacuate immediately!"
+        title: "EMERGENCY - FIRE ALARM"
+    - service: camera.record
+      target:
+        entity_id: all
+    - service: climate.turn_off
+      target:
+        entity_id: all
+
+# Example 3: Baby Crying Monitor
+- id: allears_baby_monitor
+  alias: "AllEars - Baby Monitor"
+  description: "Alert parents when baby is crying"
+  trigger:
+    - platform: event
+      event_type: allears_event
+      event_data:
+        sound_class: baby_cry
+        flow_name: "Nursery Monitor"
+  action:
+    - service: light.turn_on
+      target:
+        entity_id: light.nursery
+      data:
+        brightness: 50
+        transition: 2
+    - service: notify.mobile_app_parent_phone
+      data:
+        message: "Baby is crying in the nursery"
+        title: "Baby Monitor"
+
+# Example 4: Dog Barking Detection
+- id: allears_dog_barking
+  alias: "AllEars - Dog Barking Alert"
+  description: "Get notified when dog is barking (possibly alerting to something)"
+  trigger:
+    - platform: event
+      event_type: allears_event
+      event_data:
+        sound_class: dog_bark
+  condition:
+    - condition: state
+      entity_id: alarm_control_panel.home
+      state: "armed_away"
+  action:
+    - service: camera.snapshot
+      target:
+        entity_id: camera.backyard
+      data:
+        filename: /config/www/snapshots/dog_bark_{{ now().strftime('%Y%m%d_%H%M%S') }}.jpg
+    - service: notify.mobile_app
+      data:
+        message: "Dog is barking while you're away"
+        title: "Home Monitor"
+
+# Example 5: Multiple Sound Classes (Security)
+- id: allears_security_sounds
+  alias: "AllEars - Security Sound Alert"
+  description: "Trigger security response for multiple concerning sounds"
+  trigger:
+    - platform: event
+      event_type: allears_event
+  condition:
+    - condition: template
+      value_template: >
+        {{ trigger.event.data.sound_class in ['glass_break', 'door_slam', 'gunshot', 'car_alarm'] }}
+  action:
+    - service: alarm_control_panel.alarm_trigger
+      target:
+        entity_id: alarm_control_panel.home
+    - service: camera.record
+      target:
+        entity_id: all
+    - service: light.turn_on
+      target:
+        area_id: all
+      data:
+        brightness: 255
+    - service: notify.security_team
+      data:
+        message: "Security event detected: {{ trigger.event.data.sound_class }} in {{ trigger.event.data.flow_name }}"
+        title: "SECURITY ALERT"
+
+# Example 6: Doorbell Sound
+- id: allears_doorbell
+  alias: "AllEars - Doorbell Detection"
+  description: "Respond when doorbell sound is detected"
+  trigger:
+    - platform: event
+      event_type: allears_event
+      event_data:
+        sound_class: doorbell
+  action:
+    - service: light.turn_on
+      target:
+        entity_id: light.front_porch
+    - service: camera.record
+      target:
+        entity_id: camera.front_door
+      data:
+        duration: 30
+    - service: notify.mobile_app
+      data:
+        message: "Someone is at the door"
+        title: "Doorbell"
+
+# Example 7: Water Running Detection
+- id: allears_water_running
+  alias: "AllEars - Water Running Alert"
+  description: "Alert if water is running for extended period"
+  trigger:
+    - platform: event
+      event_type: allears_event
+      event_data:
+        sound_class: water_running
+  condition:
+    - condition: time
+      after: "23:00:00"
+      before: "06:00:00"
+  action:
+    - service: notify.mobile_app
+      data:
+        message: "Water running detected at night in {{ trigger.event.data.flow_name }}"
+        title: "Unusual Activity"
+
+# Example 8: Siren/Alarm Detection
+- id: allears_siren_detection
+  alias: "AllEars - External Siren Detection"
+  description: "Respond to external sirens (police, ambulance, etc)"
+  trigger:
+    - platform: event
+      event_type: allears_event
+      event_data:
+        sound_class: siren
+  action:
+    - service: camera.record
+      target:
+        entity_id: camera.street_view
+      data:
+        duration: 60
+    - service: notify.mobile_app
+      data:
+        message: "Emergency siren detected nearby"
+        title: "Emergency Vehicle"
+
+# Example 9: Room-Specific Automation
+- id: allears_bedroom_sounds
+  alias: "AllEars - Bedroom Sound Monitor"
+  description: "Monitor and respond to sounds in bedroom at night"
+  trigger:
+    - platform: event
+      event_type: allears_event
+      event_data:
+        flow_name: "Bedroom Monitor"
+  condition:
+    - condition: time
+      after: "22:00:00"
+      before: "06:00:00"
+  action:
+    - service: notify.mobile_app
+      data:
+        message: "Sound detected: {{ trigger.event.data.sound_class }}"
+        title: "Bedroom Activity"
+
+# Example 10: All Events Logger
+- id: allears_event_logger
+  alias: "AllEars - Event Logger"
+  description: "Log all AllEars events for tracking"
+  trigger:
+    - platform: event
+      event_type: allears_event
+  action:
+    - service: logbook.log
+      data:
+        name: "AllEars"
+        message: >
+          Sound detected: {{ trigger.event.data.sound_class }}
+          Flow: {{ trigger.event.data.flow_name }}
+          Action: {{ trigger.event.data.action }}
+          Time: {{ trigger.event.data.timestamp }}
