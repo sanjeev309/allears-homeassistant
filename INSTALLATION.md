@@ -44,14 +44,9 @@ Add to your `configuration.yaml`:
 allears:
 ```
 
-For advanced configuration:
+That's all you need! The integration will automatically enable the webhook endpoint, which is the **only method currently supported by the AllEars app**.
 
-```yaml
-allears:
-  webhook_enabled: true
-  mqtt_enabled: false
-  mqtt_topic: allears/events
-```
+> **Note**: MQTT support is built-in for future use, but the AllEars app does not currently support MQTT. Use webhooks for now.
 
 ### 3. Restart Home Assistant
 
@@ -186,9 +181,11 @@ automation:
    - Settings → Automations & Scenes
    - Check if automation is toggled on
 
-## Optional: MQTT Setup
+## Optional: MQTT Setup (Future Feature)
 
-If you prefer MQTT over webhooks:
+> **⚠️ Important**: The AllEars app does not currently support MQTT. This section is for future use when the app adds MQTT functionality. For now, **use webhooks only**.
+
+When the AllEars app adds MQTT support in the future, you can set it up like this:
 
 ### 1. Install MQTT Integration
 
@@ -209,7 +206,7 @@ allears:
 
 ### 3. Configure AllEars App
 
-Configure the AllEars app to publish to the same MQTT topic.
+When available, configure the AllEars app to publish to the same MQTT topic.
 
 ## Network Configuration
 

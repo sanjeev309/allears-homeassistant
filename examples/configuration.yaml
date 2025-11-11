@@ -1,16 +1,27 @@
 # Example configuration for AllEars Home Assistant Integration
 # Add this to your configuration.yaml file
 
-# Minimal configuration (webhook only)
+# ========================================
+# RECOMMENDED CONFIGURATION (Current)
+# ========================================
+# This is all you need for the AllEars app
 allears:
 
-# OR Full configuration with all options
+# ========================================
+# ADVANCED CONFIGURATION (Optional)
+# ========================================
+# Uncomment and customize if needed
 # allears:
 #   webhook_enabled: true    # Enable webhook endpoint (default: true)
 #   mqtt_enabled: false      # Enable MQTT listener (default: false)
+#                            # NOTE: AllEars app does not currently support MQTT
+#                            # This is for future use when app adds MQTT support
 #   mqtt_topic: allears/events  # MQTT topic to subscribe to (default: allears/events)
 
-# Optional: Enable debug logging for AllEars
+# ========================================
+# DEBUG LOGGING (Optional)
+# ========================================
+# Uncomment to enable detailed logging for troubleshooting
 # logger:
 #   default: info
 #   logs:

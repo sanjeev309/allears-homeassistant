@@ -4,11 +4,13 @@ A custom Home Assistant integration that connects with the AllEars Android app t
 
 ## Features
 
-- **Webhook Support**: Receive events from AllEars app via HTTP POST requests
-- **MQTT Support**: Optional MQTT listener for event streaming
+- **Webhook Support**: Receive events from AllEars app via HTTP POST requests (**Current Method**)
+- **MQTT Support**: Optional MQTT listener for event streaming (*Future - when app adds MQTT support*)
 - **Event-Based Triggers**: Use AllEars events in Home Assistant automations
 - **Easy Configuration**: Simple YAML-based configuration
 - **Debug Logging**: Comprehensive logging for troubleshooting
+
+> **⚠️ Note**: Currently, the AllEars app only supports webhooks. MQTT support is built into this integration for future use when the app adds MQTT functionality.
 
 ## Installation
 
@@ -35,33 +37,34 @@ Add the following to your `configuration.yaml`:
 
 ```yaml
 allears:
-  webhook_enabled: true
-  mqtt_enabled: false
-  mqtt_topic: allears/events
 ```
+
+That's it! The integration will use webhook by default, which is the **recommended and currently only supported method** by the AllEars app.
 
 ### Configuration Options
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
 | `webhook_enabled` | boolean | `true` | Enable webhook endpoint for receiving events |
-| `mqtt_enabled` | boolean | `false` | Enable MQTT listener for receiving events |
-| `mqtt_topic` | string | `allears/events` | MQTT topic to subscribe to |
+| `mqtt_enabled` | boolean | `false` | Enable MQTT listener (*not yet supported by AllEars app*) |
+| `mqtt_topic` | string | `allears/events` | MQTT topic to subscribe to (*future use*) |
 
-### Minimal Configuration
+### Advanced Configuration
 
-For webhook-only usage (recommended):
+If you need to customize (rarely needed):
 
 ```yaml
 allears:
+  webhook_enabled: true
+  mqtt_enabled: false
+  mqtt_topic: allears/events
 ```
 
-### MQTT Configuration
+### MQTT Configuration (Future Use)
 
-If you want to use MQTT instead of or in addition to webhooks:
+> **⚠️ Important**: The AllEars app does not currently support MQTT. This configuration is available for future use.
 
-1. Ensure the MQTT integration is set up in Home Assistant
-2. Configure AllEars:
+When the AllEars app adds MQTT support, you can enable it:
 
 ```yaml
 allears:
@@ -217,18 +220,20 @@ automation:
           title: "AllEars Alert"
 ```
 
-## MQTT Usage
+## MQTT Usage (Future Feature)
 
-If you prefer MQTT over webhooks:
+> **⚠️ Important**: The AllEars app does not currently support MQTT. This section describes how MQTT will work when the app adds support for it.
+
+When the AllEars app adds MQTT support, you can use it as an alternative to webhooks:
 
 1. Configure MQTT in Home Assistant
-2. Enable MQTT in AllEars configuration
+2. Enable MQTT in AllEars integration configuration
 3. Configure AllEars app to publish to the same MQTT topic
 4. The integration will listen and fire the same `allears_event`
 
 ### MQTT Message Format
 
-Publish JSON messages to the configured topic (default: `allears/events`):
+The app will need to publish JSON messages to the configured topic (default: `allears/events`):
 
 ```json
 {
@@ -306,12 +311,15 @@ Expected response:
 3. Check firewall settings
 4. Enable debug logging to see if requests are reaching Home Assistant
 
-### MQTT not working
+### MQTT not working (Future Feature)
+
+> **Note**: MQTT is not currently supported by the AllEars app. This troubleshooting guide is for future use.
 
 1. Verify MQTT integration is set up in Home Assistant
 2. Check that MQTT broker is running
 3. Verify the topic name matches in both AllEars and Home Assistant configuration
 4. Use MQTT explorer to monitor messages on the topic
+5. Ensure the AllEars app has MQTT support enabled
 
 ### Events not triggering automations
 
@@ -339,6 +347,7 @@ Developed by [@sanjeev309](https://github.com/sanjeev309)
 
 ### Version 1.0.0
 - Initial release
-- Webhook support
-- MQTT support
+- Webhook support (current method for AllEars app integration)
+- MQTT support (ready for when AllEars app adds MQTT functionality)
 - Event-based automation triggers
+- Comprehensive documentation and examples
